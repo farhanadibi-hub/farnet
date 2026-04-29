@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  index.html — Static fallback page for the CDN cache warming service.
+
+  This page is served only if a request somehow bypasses the edge function
+  routing layer (e.g. direct access to the Netlify deploy URL without a
+  matching path, or during a brief edge function cold-start window).
+
+  Under normal operation this page is never visible to end users because
+  the edge function bound to "/*" intercepts all traffic before Netlify
+  can serve any static file from the publish directory.
+
+  Purpose of this file:
+    - Satisfies Netlify's requirement for a non-empty publish directory.
+    - Provides a human-readable status page for ops/debugging.
+    - Acts as a 200 OK sentinel that confirms the deploy succeeded.
+
+  Do not add application logic here. All request handling lives in:
+    netlify/edge-functions/relay.js
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Ensure correct scaling on mobile viewports -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Page title shown in browser tab.
+      Intentionally generic — this page should not be indexed or bookmarked.
+    -->
+    <title>Netlify Relay</title>
+  </head>
+  <body>
+    <!-- Status heading — confirms the static layer deployed successfully -->
+    <h1>Netlify Relay</h1>
+    <!--
+      Reminder that the edge function covers all paths.
+      If you are seeing this page in production, the edge function may not
+      be running — check the Netlify dashboard for function errors.
+    -->
+    <p>The Edge Function is configured on <code>/*</code>.</p>
+  </body>
+</html>

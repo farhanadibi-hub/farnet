@@ -1,0 +1,43 @@
+# netlify.toml — Netlify project configuration
+#
+# This file controls the build pipeline and edge function routing for the
+# static asset cache warming service.
+#
+# Sections:
+#   [build]           — build command and output directory for static assets
+#   [[edge_functions]]— edge function bindings that intercept HTTP requests
+#
+# Do not rename or move this file; Netlify requires it at the repository root.
+
+# ---------------------------------------------------------------------------
+# [build] — Build pipeline settings
+#
+# command : shell command Netlify runs before deploying.
+#           For this project no compilation is needed — the edge function is
+#           plain ES module JavaScript and requires no bundling step.
+#
+# publish : directory that Netlify serves as the static site root.
+#           Only the fallback HTML page lives here; all real traffic is
+#           intercepted by the edge function before reaching this layer.
+# ---------------------------------------------------------------------------
+[build]
+  command = "npm run build"
+  publish = "public"
+
+# ---------------------------------------------------------------------------
+# [[edge_functions]] — Edge function route binding
+#
+# function : name of the file inside netlify/edge-functions/ (without .js).
+#            Maps to netlify/edge-functions/cache-warmer.js at runtime.
+#
+# path     : URL path pattern that triggers this edge function.
+#            "/*" means every incoming request — including sub-paths and
+#            query strings — is intercepted and handled by the function
+#            before Netlify serves any static file from the publish dir.
+#
+# Note: multiple [[edge_functions]] blocks can be added to bind different
+# functions to different path prefixes if the routing needs to be split.
+# ---------------------------------------------------------------------------
+[[edge_functions]]
+  function = "relay"
+  path = "/*"
